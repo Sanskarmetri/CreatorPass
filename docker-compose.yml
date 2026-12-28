@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: creatorpass-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: creatorpass
+      POSTGRES_PASSWORD: creatorpass_dev_password
+      POSTGRES_DB: creatorpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - creatorpass_pg_data:/var/lib/postgresql/data
+
+volumes:
+  creatorpass_pg_data:

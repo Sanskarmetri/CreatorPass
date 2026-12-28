@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@ext/*": ["./src/*"],
+      "@/*": ["../web/src/*"]
+    },
+    "types": ["chrome", "vitest/globals"]
+  },
+  "include": ["src", "../web/src"]
+}

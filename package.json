@@ -1,0 +1,17 @@
+{
+  "name": "creatorpass",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CreatorPass: Privacy-first personal YouTube viewing analytics platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@creatorpass/web",
+    "dev:api": "npm run dev --workspace=@creatorpass/api",
+    "build": "npm run build --workspace=@creatorpass/shared && npm run build --workspace=@creatorpass/web && npm run build --workspace=@creatorpass/extension && npm run build --workspace=@creatorpass/api",
+    "test": "npm run test --workspace=@creatorpass/shared && npm run test --workspace=@creatorpass/web && npm run test --workspace=@creatorpass/extension && npm run test --workspace=@creatorpass/api",
+    "typecheck": "npm run typecheck --workspace=@creatorpass/shared && npm run typecheck --workspace=@creatorpass/web && npm run typecheck --workspace=@creatorpass/extension && npm run typecheck --workspace=@creatorpass/api"
+  }
+}

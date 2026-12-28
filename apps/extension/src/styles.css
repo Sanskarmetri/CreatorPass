@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@source "../../web/src";
+
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #06080e;
+    color: #f8fafc;
+  }
+}
