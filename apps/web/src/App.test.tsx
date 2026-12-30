@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import type { WatchSession } from '@creatorpass/shared';
+import { DEFAULT_DEMO_SETTINGS } from '@/data/demoSessions';
 import { DashboardProvider } from '@/context/DashboardContext';
+import type { DashboardDataAdapter } from '@/lib/dataAdapter';
 import { AppRoutes } from '@/App';
 
-function renderAt(route: string) {
+function renderAt(route: string, adapter?: DashboardDataAdapter) {
   return render(
-    <DashboardProvider>
+    <DashboardProvider adapter={adapter}>
       <MemoryRouter initialEntries={[route]}>
         <AppRoutes />
       </MemoryRouter>
@@ -56,6 +59,7 @@ describe('CreatorPass Dashboard', () => {
 
     const creator = renderAt('/creator');
     expect(screen.getByRole('heading', { name: 'Creator Portal' })).toBeInTheDocument();
+    expect(screen.getByText('Preview, not enabled')).toBeInTheDocument();
     creator.unmount();
 
     renderAt('/settings');
@@ -79,5 +83,56 @@ describe('CreatorPass Dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Clear Demo Data/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Delete/i }));
     expect(screen.getByRole('button', { name: /Restore Demo Data/i })).toBeEnabled();
+  });
+
+  it('shows Title unavailable plus the video ID in Overview, History, and Videos when the title snapshot is missing', async () => {
+    const missingSession: WatchSession = {
+      id: 'sess-missing',
+      videoId: 'vidMissing1',
+      channelKey: '@MissingChannel',
+      title: null,
+      channelName: null,
+      category: 'Engineering',
+      contentType: 'video',
+      startedAt: '2026-12-01T10:00:00.000Z',
+      endedAt: '2026-12-01T10:10:00.000Z',
+      activeWatchMs: 600_000,
+      mediaProgressMs: 600_000,
+      videoDurationSec: 900,
+      playbackRateAvg: 1,
+      status: 'completed',
+      isDemoData: false,
+    };
+    const adapter: DashboardDataAdapter = {
+      mode: 'extension',
+      async loadSessions() {
+        return [missingSession];
+      },
+      async loadSettings() {
+        return { ...DEFAULT_DEMO_SETTINGS };
+      },
+      async saveSettings(patch) {
+        return { ...DEFAULT_DEMO_SETTINGS, ...patch };
+      },
+      async deleteSession() {},
+      async clearAllData() {},
+    };
+
+    const overview = renderAt('/', adapter);
+    expect((await screen.findAllByText('Title unavailable (vidMissing1)')).length).toBeGreaterThan(0);
+    overview.unmount();
+
+    const history = renderAt('/history', adapter);
+    expect((await screen.findAllByText('Title unavailable (vidMissing1)')).length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('button', {
+        name: /Remove Title unavailable \(vidMissing1\) from history/i,
+      }),
+    ).toBeInTheDocument();
+    history.unmount();
+
+    const videos = renderAt('/videos', adapter);
+    expect((await screen.findAllByText('Title unavailable (vidMissing1)')).length).toBeGreaterThan(0);
+    videos.unmount();
   });
 });

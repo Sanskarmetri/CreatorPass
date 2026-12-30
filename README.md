@@ -2,7 +2,7 @@
 
 **Privacy-first personal YouTube viewing analytics.**
 
-CreatorPass lets you see where your YouTube time actually goes—with a Chrome extension that tracks your playback locally only after you explicitly turn it on, a dark-first personal dashboard, and optional per-channel sharing with verified creators.
+CreatorPass lets you see where your YouTube time actually goes—with a Chrome extension that tracks your playback locally only after you explicitly turn it on, a light red-and-white personal dashboard, and optional per-channel sharing with verified creators.
 
 > **Key Privacy Guarantee:** CreatorPass **never** asks for your YouTube or Google password, **never** collects browsing history from other websites, and keeps all watch data local on your device unless you explicitly opt into Cloud Sync.
 
@@ -18,9 +18,13 @@ CreatorPass lets you see where your YouTube time actually goes—with a Chrome e
 - **Personal 7-Page Dashboard (`apps/web` & bundled `dashboard.html`):**
   - **Overview**, **Viewing History**, **Channels** (with clickable channel reports), **Videos**, **Monthly Reports**, **Privacy & Permissions**, **Creator Portal**, and **Settings**.
   - Custom date ranges, CSV/JSON export (with spreadsheet formula-injection escaping), single-session removal, and full local wipe.
+  - Missing title snapshots render as `Title unavailable (<videoId>)` in Overview, History, Videos, and exports; local IndexedDB remains user-controlled on-device data.
 - **Optional Cloud Sync & Creator Sharing (`apps/api` + PostgreSQL):**
   - Self-hosted Node.js + Express + Drizzle ORM + PostgreSQL backend.
   - Enforces strict per-user isolation and backend-verified creator sharing grants (`aggregate_only` default or `session_summary`) with instant revocation and audit logs.
+  - Creator sharing is **gated off by default** (`CREATOR_SHARING_ENABLED=false`): creator verify, analytics, and grant-creation routes return `503` until a human completes [docs/POLICY_REVIEW.md](./docs/POLICY_REVIEW.md). The dashboard labels it **Preview, not enabled** while gated.
+  - Creator analytics suppress totals, session counts, and per-video rows below `CREATOR_MIN_VIEWERS` distinct viewers (integer, default `5`) to protect viewer privacy.
+  - Server-side `watch_sessions` title/channel-name snapshots older than `SNAPSHOT_MAX_AGE_DAYS` (integer, default `30`) are nulled by `POST /api/sessions/maintenance/purge-expired-metadata` while preserving video/channel IDs and watch time.
 
 ---
 
@@ -30,7 +34,7 @@ CreatorPass lets you see where your YouTube time actually goes—with a Chrome e
 | :--- | :--- | :--- |
 | **Shared Core** | TypeScript + `zod` | Single source of truth for schemas, analytics aggregations, CSV export, and tracker state machine. |
 | **Chrome Extension** | Manifest V3 + React + `idb` | Minimal `storage`-only permissions, zero-bloat 1.2 KB IndexedDB wrapper, self-contained Vite bundles. |
-| **Dashboard UI** | React + Vite + Tailwind CSS + Recharts + `lucide-react` | Fast builds, dark-first frosted glass styling, accessible responsive layout, composable charts. |
+| **Dashboard UI** | React + Vite + Tailwind CSS + Recharts + `lucide-react` | Fast builds, light red-and-white styling with named contrast-checked colour tokens, accessible focus outlines, responsive layout, and composable charts. |
 | **Backend API** | Node.js + Express 5 + Drizzle ORM + `pg` + `jose` + `helmet` | Lightweight type-safe SQL, native Node `scrypt` password hashing, strict JWT auth & rate limiting. |
 | **Testing** | Vitest + Testing Library + `PGlite` + Playwright | Fast unit tests, real PostgreSQL SQL integration tests without external daemons, and real Chromium extension E2E. |
 
@@ -58,6 +62,9 @@ CreatorPass/
 ```bash
 npm install
 npm run build
+
+# Optional: build the extension and create the store-ready zip in git-ignored release/
+npm run package:extension
 ```
 
 ### 2. Load the Chrome Extension (100% Free — No Store Fee)
@@ -110,3 +117,8 @@ npm run test:e2e --workspace=@creatorpass/extension
 - [docs/INSTALL_CHROME.md](./docs/INSTALL_CHROME.md) — Step-by-step Chrome installation guide
 - [docs/SECURITY_AND_PERFORMANCE.md](./docs/SECURITY_AND_PERFORMANCE.md) — Security controls and bundle metrics
 - [docs/DEMO_AND_SCREENSHOTS.md](./docs/DEMO_AND_SCREENSHOTS.md) — UI walkthrough and screenshots
+- [docs/POLICY_REVIEW.md](./docs/POLICY_REVIEW.md) — Unchecked human policy review checklist and sign-off for creator sharing
+- [docs/CHROME_WEB_STORE.md](./docs/CHROME_WEB_STORE.md) — Draft Chrome Web Store listing, permission justifications, and privacy-practices answers (not submitted)
+- [docs/GOOGLE_OAUTH_VERIFICATION.md](./docs/GOOGLE_OAUTH_VERIFICATION.md) — Draft `youtube.readonly` justification, demo video outline, and pre-submission checklist (not submitted)
+- [docs/ACCURACY.md](./docs/ACCURACY.md) — Watch-time accuracy model, automated tests, and current two-tab behavior
+- [docs/ACCURACY_TEST.md](./docs/ACCURACY_TEST.md) — Empty manual stopwatch protocol and results table for real-YouTube validation

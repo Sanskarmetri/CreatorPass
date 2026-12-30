@@ -53,10 +53,10 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
           onClick={() => setMobileMenuOpen(false)}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400',
+              'flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150',
               isActive
-                ? 'bg-white/[0.11] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] backdrop-blur-md'
-                : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100',
+                ? 'bg-brand-tint text-brand'
+                : 'text-ink-muted hover:bg-brand-tint hover:text-brand',
             )
           }
         >
@@ -70,12 +70,12 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
     <div className="flex h-full flex-col justify-between px-3 py-6">
       <div className="space-y-6">
         <div className="flex items-center gap-2.5 px-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.08] text-indigo-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-border bg-brand-tint text-brand">
             <Lock className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <span className="text-sm font-semibold tracking-tight text-white">CreatorPass</span>
-            <p className="text-[11px] text-slate-400">
+            <span className="text-sm font-semibold tracking-tight text-ink">CreatorPass</span>
+            <p className="text-[11px] text-ink-muted">
               {isDemoMode ? 'Sample preview' : 'Local YouTube vault'}
             </p>
           </div>
@@ -83,14 +83,14 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
 
         <nav aria-label="Main navigation" className="space-y-5">
           <div>
-            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Your Analytics
             </p>
             <div className="space-y-0.5">{renderLinks(analyticsItems)}</div>
           </div>
 
           <div>
-            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Your Control
             </p>
             <div className="space-y-0.5">{renderLinks(controlItems)}</div>
@@ -98,20 +98,20 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3.5 text-xs shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
+      <div className="rounded-2xl border border-line bg-card p-3.5 text-xs shadow-sm">
         <div className="flex items-center gap-2">
           <span
             className={cn(
               'h-2 w-2 rounded-full',
-              settings.trackingEnabled ? 'bg-emerald-400' : 'bg-slate-500',
+              settings.trackingEnabled ? 'bg-success' : 'bg-ink-muted',
             )}
             aria-hidden="true"
           />
-          <span className="font-medium text-slate-200">
+          <span className="font-medium text-ink">
             {settings.trackingEnabled ? 'Tracking is On' : 'Tracking is Paused'}
           </span>
         </div>
-        <p className="mt-1.5 leading-relaxed text-slate-400">
+        <p className="mt-1.5 leading-relaxed text-ink-muted">
           Your data stays private. We never ask for your YouTube password.
         </p>
       </div>
@@ -119,34 +119,27 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#06080e] text-slate-100">
-      {/* Subtle Apple-style ambient backdrop depth for translucent glass refraction */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(60%_45%_at_18%_0%,rgba(99,102,241,0.12),transparent_70%),radial-gradient(50%_40%_at_85%_8%,rgba(56,189,248,0.08),transparent_70%)]"
-      />
-
+    <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
       <div className="relative mx-auto flex min-h-screen max-w-[1360px]">
-        {/* Frosted Glass Desktop Sidebar */}
-        <aside className="hidden w-60 shrink-0 border-r border-white/[0.08] bg-[#0b0f19]/70 backdrop-blur-2xl lg:block">
+        <aside className="hidden w-60 shrink-0 border-r border-line bg-surface lg:block">
           <div className="sticky top-0 h-screen overflow-y-auto">{navContent}</div>
         </aside>
 
         {/* Mobile Header + Main Content */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.08] bg-[#090d16]/75 px-4 py-3 backdrop-blur-2xl lg:hidden">
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.08] text-indigo-300">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-border bg-brand-tint text-brand">
                 <Lock className="h-4 w-4" aria-hidden="true" />
               </div>
-              <span className="text-sm font-semibold text-white">CreatorPass</span>
+              <span className="text-sm font-semibold text-ink">CreatorPass</span>
             </div>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] text-slate-200 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line-strong bg-card text-ink hover:bg-surface cursor-pointer"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -155,11 +148,11 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
           {mobileMenuOpen ? (
             <div className="fixed inset-0 z-40 flex lg:hidden">
               <div
-                className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+                className="fixed inset-0 bg-scrim"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-hidden="true"
               />
-              <aside className="relative z-50 h-full w-68 border-r border-white/[0.1] bg-[#0c101b]/90 backdrop-blur-2xl">
+              <aside className="relative z-50 h-full w-68 border-r border-line bg-surface">
                 {navContent}
               </aside>
             </div>

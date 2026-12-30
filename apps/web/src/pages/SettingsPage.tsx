@@ -95,8 +95,8 @@ export function SettingsPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Settings</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Settings</h1>
+        <p className="mt-1 text-sm text-ink-muted">
           Simple preferences for how your history is displayed, exported, and optionally backed up.
         </p>
       </div>
@@ -109,8 +109,8 @@ export function SettingsPage() {
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-slate-100">Date Style</p>
-              <p className="text-xs text-slate-400">
+              <p className="text-sm font-medium text-ink">Date Style</p>
+              <p className="text-xs text-ink-muted">
                 Choose friendly local dates or exact UTC times.
               </p>
             </div>
@@ -120,17 +120,17 @@ export function SettingsPage() {
                 updateSettings({ dateFormat: e.target.value as 'relative' | 'iso' })
               }
               aria-label="Date style"
-              className="h-9 rounded-lg border border-white/[0.1] bg-slate-950/70 px-3 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+              className="h-9 rounded-lg border border-line-strong bg-card px-3 text-xs text-ink focus:border-brand"
             >
               <option value="relative">Friendly (Dec 10, 2:15 AM)</option>
               <option value="iso">Exact UTC (2026-12-10 02:15 UTC)</option>
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
             <div>
-              <p className="text-sm font-medium text-slate-100">Compact Rows</p>
-              <p className="text-xs text-slate-400">Show more videos at once in history tables.</p>
+              <p className="text-sm font-medium text-ink">Compact Rows</p>
+              <p className="text-xs text-ink-muted">Show more videos at once in history tables.</p>
             </div>
             <button
               type="button"
@@ -140,12 +140,12 @@ export function SettingsPage() {
               onClick={() => updateSettings({ compactMode: !settings.compactMode })}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
                 settings.compactMode
-                  ? 'border-indigo-400/50 bg-indigo-500'
-                  : 'border-slate-700 bg-slate-800'
+                  ? 'border-brand bg-brand'
+                  : 'border-control bg-line'
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 rounded-full border border-line-strong bg-card transition-transform ${
                   settings.compactMode ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -162,8 +162,8 @@ export function SettingsPage() {
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-slate-100">Keep History For</p>
-              <p className="text-xs text-slate-400">
+              <p className="text-sm font-medium text-ink">Keep History For</p>
+              <p className="text-xs text-ink-muted">
                 Older records are automatically cleaned up when the extension starts.
               </p>
             </div>
@@ -171,7 +171,7 @@ export function SettingsPage() {
               value={settings.retentionDays}
               onChange={(e) => updateSettings({ retentionDays: Number(e.target.value) })}
               aria-label="Local retention days"
-              className="h-9 rounded-lg border border-white/[0.1] bg-slate-950/70 px-3 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+              className="h-9 rounded-lg border border-line-strong bg-card px-3 text-xs text-ink focus:border-brand"
             >
               <option value={30}>30 days</option>
               <option value={90}>90 days</option>
@@ -180,8 +180,8 @@ export function SettingsPage() {
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
-            <span className="text-xs text-slate-400">Export your viewing log anytime</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            <span className="text-xs text-ink-muted">Export your viewing log anytime</span>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
@@ -212,9 +212,9 @@ export function SettingsPage() {
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               {cloudAccount ? (
-                <Cloud className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                <Cloud className="h-4 w-4 text-success" aria-hidden="true" />
               ) : (
-                <CloudOff className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                <CloudOff className="h-4 w-4 text-ink-muted" aria-hidden="true" />
               )}
               Cloud Sync (Optional)
             </CardTitle>
@@ -227,10 +227,10 @@ export function SettingsPage() {
         <CardContent className="space-y-4">
           {cloudAccount ? (
             <div className="space-y-3">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 text-xs">
-                <p className="font-medium text-slate-100">{cloudAccount.user.displayName}</p>
-                <p className="text-slate-400">{cloudAccount.user.email}</p>
-                <p className="mt-1 text-slate-500">
+              <div className="rounded-xl border border-line bg-surface p-3.5 text-xs">
+                <p className="font-medium text-ink">{cloudAccount.user.displayName}</p>
+                <p className="text-ink-muted">{cloudAccount.user.email}</p>
+                <p className="mt-1 text-ink-muted">
                   Server: {cloudAccount.apiUrl}
                   {cloudAccount.lastSyncedAt
                     ? ` · Last synced ${new Date(cloudAccount.lastSyncedAt).toLocaleString()}`
@@ -255,12 +255,12 @@ export function SettingsPage() {
             </div>
           ) : (
             <form onSubmit={(e) => void handleCloudAuth(e)} className="space-y-3">
-              <div className="inline-flex rounded-lg border border-white/[0.08] bg-slate-950/60 p-1 text-xs">
+              <div className="inline-flex rounded-lg border border-line bg-surface p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setAuthMode('register')}
                   className={`rounded-md px-3 py-1 cursor-pointer ${
-                    authMode === 'register' ? 'bg-indigo-500 text-white' : 'text-slate-400'
+                    authMode === 'register' ? 'bg-brand text-on-brand' : 'text-ink-muted'
                   }`}
                 >
                   Create Account
@@ -269,7 +269,7 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => setAuthMode('login')}
                   className={`rounded-md px-3 py-1 cursor-pointer ${
-                    authMode === 'login' ? 'bg-indigo-500 text-white' : 'text-slate-400'
+                    authMode === 'login' ? 'bg-brand text-on-brand' : 'text-ink-muted'
                   }`}
                 >
                   Sign In
@@ -284,7 +284,7 @@ export function SettingsPage() {
                   placeholder="API Server URL"
                   aria-label="API server URL"
                   required
-                  className="h-9 rounded-lg border border-white/[0.1] bg-slate-950/70 px-3 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none sm:col-span-2"
+                  className="h-9 rounded-lg border border-line-strong bg-card px-3 text-xs text-ink focus:border-brand sm:col-span-2"
                 />
                 {authMode === 'register' ? (
                   <input
@@ -294,7 +294,7 @@ export function SettingsPage() {
                     placeholder="Display name"
                     aria-label="Display name"
                     required
-                    className="h-9 rounded-lg border border-white/[0.1] bg-slate-950/70 px-3 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none sm:col-span-2"
+                    className="h-9 rounded-lg border border-line-strong bg-card px-3 text-xs text-ink focus:border-brand sm:col-span-2"
                   />
                 ) : null}
                 <input
@@ -304,7 +304,7 @@ export function SettingsPage() {
                   placeholder="Email address"
                   aria-label="Email address"
                   required
-                  className="h-9 rounded-lg border border-white/[0.1] bg-slate-950/70 px-3 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                  className="h-9 rounded-lg border border-line-strong bg-card px-3 text-xs text-ink focus:border-brand"
                 />
                 <input
                   type="password"
@@ -314,7 +314,7 @@ export function SettingsPage() {
                   aria-label="CreatorPass password"
                   minLength={8}
                   required
-                  className="h-9 rounded-lg border border-white/[0.1] bg-slate-950/70 px-3 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                  className="h-9 rounded-lg border border-line-strong bg-card px-3 text-xs text-ink focus:border-brand"
                 />
               </div>
 
@@ -325,12 +325,12 @@ export function SettingsPage() {
           )}
 
           {cloudStatus ? (
-            <p role="status" className="text-xs text-emerald-300">
+            <p role="status" className="text-xs text-success">
               {cloudStatus}
             </p>
           ) : null}
           {cloudError ? (
-            <p role="alert" className="text-xs text-rose-300">
+            <p role="alert" className="text-xs text-danger">
               {cloudError}
             </p>
           ) : null}

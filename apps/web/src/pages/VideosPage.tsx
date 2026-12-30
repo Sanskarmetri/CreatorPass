@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Film, Search } from 'lucide-react';
-import { aggregateByVideo, formatClockDuration, type ContentType } from '@creatorpass/shared';
+import {
+  aggregateByVideo,
+  formatClockDuration,
+  formatVideoTitle,
+  type ContentType,
+} from '@creatorpass/shared';
 import { useDashboard } from '@/context/DashboardContext';
 import { formatDuration } from '@/lib/formatters';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -20,7 +25,8 @@ export function VideosPage() {
       if (format !== 'all' && v.contentType !== format) return false;
       const q = query.trim().toLowerCase();
       if (!q) return true;
-      return v.title.toLowerCase().includes(q) || v.channelName.toLowerCase().includes(q);
+      const title = formatVideoTitle(v.title, v.videoId);
+      return title.toLowerCase().includes(q) || v.channelName.toLowerCase().includes(q);
     });
 
     return [...base].sort((a, b) => {
@@ -43,8 +49,8 @@ export function VideosPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Videos</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Videos</h1>
+        <p className="mt-1 text-sm text-ink-muted">
           Every video you watched and how far through it you got.
         </p>
       </div>
@@ -52,7 +58,7 @@ export function VideosPage() {
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="relative sm:col-span-2">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
             aria-hidden="true"
           />
           <input
@@ -61,7 +67,7 @@ export function VideosPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by title or channel..."
             aria-label="Search videos"
-            className="h-10 w-full rounded-lg border border-slate-800 bg-[#0f131c] pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line-strong bg-card pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand"
           />
         </div>
 
@@ -69,7 +75,7 @@ export function VideosPage() {
           value={format}
           onChange={(e) => setFormat(e.target.value as ContentType | 'all')}
           aria-label="Filter video format"
-          className="h-10 rounded-lg border border-slate-800 bg-[#0f131c] px-3 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none"
+          className="h-10 rounded-lg border border-line-strong bg-card px-3 text-sm text-ink focus:border-brand"
         >
           <option value="all">Videos & Shorts</option>
           <option value="video">Videos only</option>
@@ -80,7 +86,7 @@ export function VideosPage() {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as VideoSort)}
           aria-label="Sort videos"
-          className="h-10 rounded-lg border border-slate-800 bg-[#0f131c] px-3 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none"
+          className="h-10 rounded-lg border border-line-strong bg-card px-3 text-sm text-ink focus:border-brand"
         >
           <option value="watchTime">Most watched</option>
           <option value="completion">Highest finished %</option>
@@ -91,7 +97,7 @@ export function VideosPage() {
       <Card>
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="border-b border-slate-800/80 text-xs text-slate-400">
+            <thead className="border-b border-line text-xs text-ink-muted">
               <tr>
                 <th className="px-5 py-3 font-medium">Video</th>
                 <th className="px-4 py-3 font-medium">Length</th>
@@ -99,31 +105,33 @@ export function VideosPage() {
                 <th className="px-5 py-3 font-medium text-right">Finished</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-line">
               {videos.map((v) => (
-                <tr key={v.videoId} className="hover:bg-slate-800/30">
+                <tr key={v.videoId} className="hover:bg-surface">
                   <td className="px-5 py-3.5 max-w-[360px]">
                     <div className="flex items-center gap-2">
-                      <span className="truncate font-medium text-slate-100">{v.title}</span>
+                      <span className="truncate font-medium text-ink">
+                        {formatVideoTitle(v.title, v.videoId)}
+                      </span>
                       {v.contentType === 'short' ? <Badge variant="success">Short</Badge> : null}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-400">{v.channelName}</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{v.channelName}</p>
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs text-slate-400 tabular-nums">
+                  <td className="px-4 py-3.5 font-mono text-xs text-ink-muted tabular-nums">
                     {formatClockDuration(v.videoDurationSec)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs text-slate-200 tabular-nums">
+                  <td className="px-4 py-3.5 font-mono text-xs text-ink tabular-nums">
                     {formatDuration(v.totalWatchMs)}
                   </td>
                   <td className="px-5 py-3.5 text-right">
                     <div className="inline-flex items-center gap-2">
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-800">
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-line">
                         <div
-                          className="h-full rounded-full bg-sky-400"
+                          className="h-full rounded-full bg-accent"
                           style={{ width: `${v.completionRatePct}%` }}
                         />
                       </div>
-                      <span className="w-9 text-right font-mono text-xs text-slate-300 tabular-nums">
+                      <span className="w-9 text-right font-mono text-xs text-ink-muted tabular-nums">
                         {v.completionRatePct}%
                       </span>
                     </div>

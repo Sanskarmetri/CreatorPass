@@ -1,6 +1,6 @@
 # CreatorPass Demo & Screenshots
 
-All screenshots below were captured directly from the built React dashboard (`apps/web`) displaying the labeled **Sample Demo Data** preview.
+All screenshots below were captured directly from the running React dashboard (`apps/web` via `npm run dev`, viewport **1360×900**) displaying the labeled **Sample Demo Data** preview. The dashboard and extension use a light red-and-white palette: white pages and cards, a `#F9F9F9` sidebar, dark `#0F0F0F` / `#606060` text, `#CC0000` primary actions, and bright `#FF0000` chart bars and progress indicators, with readable green, amber, and red status states. Charts retain axis labels, titles, and tooltips and use a red-first plus neutral-grey series palette. The Creator Portal screenshot shows the default gated state (**Preview, not enabled**) because `CREATOR_SHARING_ENABLED` defaults to `false`.
 
 ## 1. Overview (Personal Analytics & Daily Watch Time)
 ![CreatorPass Overview](./screenshots/overview.png)
@@ -11,8 +11,10 @@ All screenshots below were captured directly from the built React dashboard (`ap
 ## 3. Privacy & Permissions (Tracking Toggles & Channel-Specific Sharing Preview)
 ![CreatorPass Privacy and Permissions](./screenshots/privacy.png)
 
-## 4. Creator Portal (Verified Channel Ownership & Consented Insights)
+## 4. Creator Portal (Gated Preview — Not Enabled by Default)
 ![CreatorPass Creator Portal](./screenshots/creator-portal.png)
+
+> **Note:** The standalone web preview still uses **Sample Demo Data** and does not connect to a live API unless the optional Cloud Sync API is configured in Settings. The screenshots are UI documentation only; Creator sharing remains a policy-gated preview.
 
 ---
 

@@ -172,12 +172,22 @@ export interface CreatorProfileRecord {
   verifiedAt: string;
 }
 
-export interface CreatorAnalyticsResponse {
-  channel: {
-    channelId: string;
-    channelHandle: string | null;
-    channelTitle: string;
-  };
+export interface CreatorAnalyticsChannel {
+  channelId: string;
+  channelHandle: string | null;
+  channelTitle: string;
+}
+
+export interface CreatorAnalyticsSuppressedResponse {
+  channel: CreatorAnalyticsChannel;
+  suppressed: true;
+  threshold: number;
+  contributingViewers: string;
+}
+
+export interface CreatorAnalyticsActiveResponse {
+  channel: CreatorAnalyticsChannel;
+  suppressed: false;
   activeGrantCount: number;
   contributingViewers: number;
   totalSharedWatchMs: number;
@@ -189,6 +199,10 @@ export interface CreatorAnalyticsResponse {
     sessionCount: number;
   }>;
 }
+
+export type CreatorAnalyticsResponse =
+  | CreatorAnalyticsSuppressedResponse
+  | CreatorAnalyticsActiveResponse;
 
 async function authedJson<T>(
   account: CloudAccountState,
@@ -245,6 +259,13 @@ export async function fetchSharingAuditLogs(
 ): Promise<SharingAuditRecord[]> {
   const data = await authedJson<{ logs: SharingAuditRecord[] }>(account, '/api/sharing/audit');
   return data.logs;
+}
+
+export async function fetchCreatorSharingEnabled(
+  account: CloudAccountState,
+): Promise<boolean> {
+  const data = await authedJson<{ creatorSharingEnabled?: boolean }>(account, '/api/health');
+  return data.creatorSharingEnabled === true;
 }
 
 export async function fetchCreatorProfile(

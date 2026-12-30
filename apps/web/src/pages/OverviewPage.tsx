@@ -16,9 +16,16 @@ import {
   aggregateDailySeries,
   computeOverviewStats,
   filterSessions,
+  formatVideoTitle,
 } from '@creatorpass/shared';
 import { useDashboard } from '@/context/DashboardContext';
 import { formatDateTime, formatDuration } from '@/lib/formatters';
+import {
+  CHART_COLORS,
+  CHART_TOOLTIP_ITEM_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+  CHART_TOOLTIP_STYLE,
+} from '@/lib/theme';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -69,7 +76,7 @@ export function OverviewPage() {
 
   if (isLoading) {
     return (
-      <div className="py-12 text-center text-sm text-slate-400">Loading your watch history...</div>
+      <div className="py-12 text-center text-sm text-ink-muted">Loading your watch history...</div>
     );
   }
 
@@ -89,7 +96,7 @@ export function OverviewPage() {
           !isDemoMode ? (
             <Link
               to="/privacy"
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-400"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-on-brand hover:bg-brand-hover"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Open Privacy &amp; Permissions
@@ -105,8 +112,8 @@ export function OverviewPage() {
       {/* Header + Date Range Switch */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Overview</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Overview</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             A simple summary of what you watched on YouTube.
           </p>
         </div>
@@ -115,7 +122,7 @@ export function OverviewPage() {
           <div
             role="group"
             aria-label="Time range"
-            className="inline-flex rounded-lg border border-slate-800 bg-[#0f131c] p-1"
+            className="inline-flex rounded-lg border border-line bg-surface p-1"
           >
             {(
               [
@@ -132,8 +139,8 @@ export function OverviewPage() {
                 aria-pressed={range === option.id}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   range === option.id
-                    ? 'bg-indigo-500 text-white'
-                    : 'text-slate-400 hover:text-slate-100'
+                    ? 'bg-brand text-on-brand'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {option.label}
@@ -148,15 +155,15 @@ export function OverviewPage() {
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
                 aria-label="Custom start date"
-                className="h-8 rounded-lg border border-slate-800 bg-[#0f131c] px-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                className="h-8 rounded-lg border border-line-strong bg-card px-2 text-xs text-ink focus:border-brand"
               />
-              <span className="text-xs text-slate-500">to</span>
+              <span className="text-xs text-ink-muted">to</span>
               <input
                 type="date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
                 aria-label="Custom end date"
-                className="h-8 rounded-lg border border-slate-800 bg-[#0f131c] px-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                className="h-8 rounded-lg border border-line-strong bg-card px-2 text-xs text-ink focus:border-brand"
               />
             </div>
           ) : null}
@@ -164,40 +171,40 @@ export function OverviewPage() {
       </div>
 
       {/* Single Clean Summary Strip */}
-      <Card className="grid divide-y divide-slate-800/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <Card className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="p-5">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-            <Clock className="h-3.5 w-3.5 text-indigo-300" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+            <Clock className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
             <span>Time Watched</span>
           </div>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-white tabular-nums">
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-ink tabular-nums">
             {formatDuration(stats.totalWatchMs)}
           </p>
-          <p className="mt-1 text-xs text-slate-400">Only counts time while playing</p>
+          <p className="mt-1 text-xs text-ink-muted">Only counts time while playing</p>
         </div>
 
         <div className="p-5">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-            <Film className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+            <Film className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
             <span>Videos Watched</span>
           </div>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-white tabular-nums">
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-ink tabular-nums">
             {stats.uniqueVideos}
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-ink-muted">
             Across {stats.totalSessions} watch sessions
           </p>
         </div>
 
         <div className="p-5">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-            <Users className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+            <Users className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
             <span>Channels Watched</span>
           </div>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-white tabular-nums">
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-ink tabular-nums">
             {stats.uniqueChannels}
           </p>
-          <p className="mt-1 text-xs text-slate-400">Most watched topic: {stats.topCategory}</p>
+          <p className="mt-1 text-xs text-ink-muted">Most watched topic: {stats.topCategory}</p>
         </div>
       </Card>
 
@@ -211,20 +218,35 @@ export function OverviewPage() {
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dailySeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.08)" vertical={false} />
-                <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} unit="m" />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  stroke={CHART_COLORS.axis}
+                  tick={{ fill: CHART_COLORS.axis }}
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke={CHART_COLORS.axis}
+                  tick={{ fill: CHART_COLORS.axis }}
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                  unit="m"
+                />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#0f131c',
-                    borderColor: 'rgba(148,163,184,0.2)',
-                    borderRadius: '0.75rem',
-                    fontSize: '12px',
-                    color: '#f1f5f9',
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
+                  labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                  itemStyle={CHART_TOOLTIP_ITEM_STYLE}
                   formatter={(value: number) => [`${value} min`, 'Watched']}
                 />
-                <Bar dataKey="watchMinutes" fill="#818cf8" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar
+                  dataKey="watchMinutes"
+                  fill={CHART_COLORS.primary}
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={36}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -241,7 +263,7 @@ export function OverviewPage() {
             </div>
             <Link
               to="/channels"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-300 hover:text-indigo-200"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-hover"
             >
               See all <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -250,14 +272,14 @@ export function OverviewPage() {
             {topChannels.map((ch) => (
               <div key={ch.channelKey} className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-slate-100">{ch.channelName}</span>
-                  <span className="font-mono text-xs text-slate-300 tabular-nums">
+                  <span className="font-medium text-ink">{ch.channelName}</span>
+                  <span className="font-mono text-xs text-ink-muted tabular-nums">
                     {formatDuration(ch.totalWatchMs)}
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
                   <div
-                    className="h-full rounded-full bg-indigo-400"
+                    className="h-full rounded-full bg-accent"
                     style={{ width: `${Math.max(6, ch.shareOfTotalPct)}%` }}
                   />
                 </div>
@@ -274,24 +296,26 @@ export function OverviewPage() {
             </div>
             <Link
               to="/history"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-300 hover:text-indigo-200"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-hover"
             >
               Full history <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </CardHeader>
-          <CardContent className="divide-y divide-slate-800/70">
+          <CardContent className="divide-y divide-line">
             {recentActivity.map((session) => (
               <div
                 key={session.id}
                 className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-100">{session.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="truncate text-sm font-medium text-ink">
+                    {formatVideoTitle(session.title, session.videoId)}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     {session.channelName} · {formatDateTime(session.startedAt, settings.dateFormat)}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-xs text-slate-300 tabular-nums">
+                <span className="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
                   {formatDuration(session.activeWatchMs)}
                 </span>
               </div>
@@ -309,22 +333,24 @@ export function OverviewPage() {
           </div>
           <Link
             to="/videos"
-            className="inline-flex items-center gap-1 text-xs font-medium text-indigo-300 hover:text-indigo-200"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-hover"
           >
             All videos <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </CardHeader>
-        <CardContent className="divide-y divide-slate-800/70">
+        <CardContent className="divide-y divide-line">
           {topVideos.map((vid) => (
             <div
               key={vid.videoId}
               className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-slate-100">{vid.title}</p>
-                <p className="mt-0.5 text-xs text-slate-400">{vid.channelName}</p>
+                <p className="truncate text-sm font-medium text-ink">
+                  {formatVideoTitle(vid.title, vid.videoId)}
+                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">{vid.channelName}</p>
               </div>
-              <span className="shrink-0 font-mono text-xs text-slate-300 tabular-nums">
+              <span className="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
                 {formatDuration(vid.totalWatchMs)}
               </span>
             </div>

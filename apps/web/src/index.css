@@ -1,25 +1,27 @@
 @import "tailwindcss";
-
-@theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
-  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --color-bg-canvas: #06080e;
-  --color-bg-surface: rgba(17, 22, 35, 0.68);
-  --color-bg-elevated: rgba(25, 32, 50, 0.78);
-}
+@import "./theme.css";
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: var(--color-bg-canvas);
-    color: #f8fafc;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-tint);
+    color: var(--color-brand);
   }
 
   ::-webkit-scrollbar {
@@ -28,15 +30,15 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #06080e;
+    background: var(--color-surface);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.24);
+    background: var(--color-line-strong);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(148, 163, 184, 0.38);
+    background: var(--color-ink-muted);
   }
 }

@@ -1,0 +1,38 @@
+@theme {
+  --color-canvas: #ffffff;
+  --color-surface: #f9f9f9;
+  --color-card: #ffffff;
+  --color-line: #e5e5e5;
+  --color-line-strong: #c4c4c4;
+  --color-control: #909090;
+  --color-ink: #0f0f0f;
+  --color-ink-muted: #606060;
+
+  --color-brand: #cc0000;
+  --color-brand-hover: #a80000;
+  --color-accent: #ff0000;
+  --color-brand-tint: #fdecec;
+  --color-brand-border: #f3b0b0;
+  --color-on-brand: #ffffff;
+
+  --color-success: #166534;
+  --color-success-tint: #f0fdf4;
+  --color-success-border: #86efac;
+  --color-warning: #92400e;
+  --color-warning-tint: #fffbeb;
+  --color-warning-border: #f59e0b;
+  --color-danger: #991b1b;
+  --color-danger-tint: #fef2f2;
+  --color-danger-border: #fca5a5;
+
+  --color-chart-1: #ff0000;
+  --color-chart-2: #0f0f0f;
+  --color-chart-3: #606060;
+  --color-chart-4: #909090;
+  --color-chart-5: #c4c4c4;
+  --color-chart-grid: #e5e5e5;
+  --color-chart-axis: #606060;
+
+  --color-focus: #cc0000;
+  --color-scrim: rgba(15, 15, 15, 0.45);
+}
