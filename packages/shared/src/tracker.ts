@@ -264,10 +264,13 @@ export class PlaybackTrackerStateMachine {
       return;
     }
 
-    // Clamp large gaps (e.g., laptop lid closed) so sleep time is never logged as watch time.
-    const safeDelta = Math.min(rawDelta, MAX_TICK_DELTA_MS);
-    this.active.activeWatchMs += safeDelta;
-    this.active.mediaProgressMs += Math.round(safeDelta * this.active.playbackRate);
+    // A gap larger than the heartbeat tolerance is treated as OS sleep/throttling and excluded
+    // entirely; counting part of it would make sleep look like active watch time.
+    if (rawDelta > MAX_TICK_DELTA_MS) {
+      return;
+    }
+    this.active.activeWatchMs += rawDelta;
+    this.active.mediaProgressMs += Math.round(rawDelta * this.active.playbackRate);
   }
 
   public toCheckpoint(nowMs: number): WatchSession | null {

@@ -119,4 +119,19 @@ describe('analytics aggregations', () => {
     expect(filterSessions(sampleSessions, { query: 'architecture' })).toHaveLength(2);
     expect(filterSessions(sampleSessions, { fromDate: '2026-12-01' })).toHaveLength(2);
   });
+
+  it('handles missing title and channel snapshots with stable fallbacks', () => {
+    const scrubbed: WatchSession[] = [
+      {
+        ...sampleSessions[0]!,
+        videoId: 'vidMissing1',
+        title: null,
+        channelName: null,
+      },
+    ];
+
+    expect(aggregateByVideo(scrubbed)[0]?.title).toBe('Title unavailable (vidMissing1)');
+    expect(aggregateByChannel(scrubbed)[0]?.channelName).toBe('Unknown channel');
+    expect(filterSessions(scrubbed, { query: 'vidMissing1' })).toHaveLength(1);
+  });
 });

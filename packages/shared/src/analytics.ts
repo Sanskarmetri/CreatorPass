@@ -1,12 +1,15 @@
 import { cleanYouTubeTitle } from './tracker.js';
-import type {
-  ChannelSummary,
-  DailyViewingPoint,
-  MonthlyReportSummary,
-  OverviewStats,
-  SessionFilter,
-  VideoSummary,
-  WatchSession,
+import {
+  CHANNEL_UNAVAILABLE_LABEL,
+  formatChannelName,
+  formatVideoTitle,
+  type ChannelSummary,
+  type DailyViewingPoint,
+  type MonthlyReportSummary,
+  type OverviewStats,
+  type SessionFilter,
+  type VideoSummary,
+  type WatchSession,
 } from './types.js';
 
 /** Format milliseconds into concise human-readable duration (e.g., "4h 18m" or "12m 30s"). */
@@ -59,7 +62,8 @@ export function filterSessions(
     if (filter.toDate && dayKey > filter.toDate) return false;
 
     if (normalizedQuery) {
-      const haystack = `${session.title} ${session.channelName} ${session.category}`.toLowerCase();
+      const haystack =
+        `${formatVideoTitle(session.title, session.videoId)} ${formatChannelName(session.channelName)} ${session.category}`.toLowerCase();
       if (!haystack.includes(normalizedQuery)) return false;
     }
     return true;
@@ -128,10 +132,11 @@ export function aggregateByChannel(sessions: readonly WatchSession[]): ChannelSu
 
   for (const s of sessions) {
     const existing = byChannel.get(s.channelKey);
+    const channelName = formatChannelName(s.channelName);
     if (!existing) {
       byChannel.set(s.channelKey, {
         channelKey: s.channelKey,
-        channelName: s.channelName,
+        channelName,
         channelHandle: s.channelHandle,
         totalWatchMs: s.activeWatchMs,
         sessionCount: 1,
@@ -142,6 +147,9 @@ export function aggregateByChannel(sessions: readonly WatchSession[]): ChannelSu
       existing.totalWatchMs += s.activeWatchMs;
       existing.sessionCount += 1;
       existing.videoIds.add(s.videoId);
+      if (existing.channelName === CHANNEL_UNAVAILABLE_LABEL && channelName !== CHANNEL_UNAVAILABLE_LABEL) {
+        existing.channelName = channelName;
+      }
       if (s.startedAt > existing.lastWatchedAt) {
         existing.lastWatchedAt = s.startedAt;
       }
@@ -169,14 +177,16 @@ export function aggregateByVideo(sessions: readonly WatchSession[]): VideoSummar
 
   for (const s of sessions) {
     const existing = byVideo.get(s.videoId);
+    const rawTitle = s.title?.trim() ?? '';
+    const cleanedTitle = rawTitle ? cleanYouTubeTitle(rawTitle) || rawTitle : '';
     if (!existing) {
       const durationMs = s.videoDurationSec * 1000;
       const pct = durationMs > 0 ? Math.min(100, Math.round((s.mediaProgressMs / durationMs) * 100)) : 0;
       byVideo.set(s.videoId, {
         videoId: s.videoId,
-        title: cleanYouTubeTitle(s.title) || s.title,
+        title: cleanedTitle || formatVideoTitle(null, s.videoId),
         channelKey: s.channelKey,
-        channelName: s.channelName,
+        channelName: formatChannelName(s.channelName),
         category: s.category,
         contentType: s.contentType,
         videoDurationSec: s.videoDurationSec,
@@ -188,7 +198,7 @@ export function aggregateByVideo(sessions: readonly WatchSession[]): VideoSummar
     } else {
       existing.totalWatchMs += s.activeWatchMs;
       existing.sessionCount += 1;
-      const cleaned = cleanYouTubeTitle(s.title);
+      const cleaned = cleanedTitle;
       if (cleaned && !cleaned.startsWith('YouTube Video (')) {
         existing.title = cleaned;
       }

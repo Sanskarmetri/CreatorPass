@@ -72,7 +72,9 @@ export async function resetDbConnectionForTest(): Promise<void> {
 
 export async function upsertWatchSession(session: WatchSession): Promise<void> {
   const db = await getDb();
-  const cleanedTitle = cleanYouTubeTitle(session.title) || session.title;
+  const cleanedTitle = session.title
+    ? cleanYouTubeTitle(session.title) || session.title
+    : session.title;
   await db.put('watch_sessions', {
     ...session,
     title: cleanedTitle,
@@ -85,7 +87,7 @@ export async function listWatchSessions(): Promise<WatchSession[]> {
   return rows
     .map((row) => ({
       ...row,
-      title: cleanYouTubeTitle(row.title) || row.title,
+      title: row.title ? cleanYouTubeTitle(row.title) || row.title : row.title,
     }))
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }

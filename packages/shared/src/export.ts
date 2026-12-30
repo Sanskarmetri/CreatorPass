@@ -1,10 +1,10 @@
-import type { WatchSession } from './types.js';
+import { formatChannelName, formatVideoTitle, type WatchSession } from './types.js';
 
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
 /** Escape a single CSV cell per RFC 4180 and neutralize spreadsheet formula injection. */
-export function escapeCsvCell(value: string | number | boolean | undefined): string {
-  const raw = value === undefined ? '' : String(value);
+export function escapeCsvCell(value: string | number | boolean | undefined | null): string {
+  const raw = value === undefined || value === null ? '' : String(value);
   const safe = FORMULA_PREFIX.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`;
@@ -35,8 +35,8 @@ export function sessionsToCsv(sessions: readonly WatchSession[]): string {
     [
       s.id,
       s.videoId,
-      s.title,
-      s.channelName,
+      formatVideoTitle(s.title, s.videoId),
+      formatChannelName(s.channelName),
       s.channelKey,
       s.contentType,
       s.category,
@@ -66,7 +66,11 @@ export function sessionsToJson(
       exportedAt: new Date().toISOString(),
       isDemoData,
       sessionCount: sessions.length,
-      sessions,
+      sessions: sessions.map((s) => ({
+        ...s,
+        title: formatVideoTitle(s.title, s.videoId),
+        channelName: formatChannelName(s.channelName),
+      })),
     },
     null,
     2,

@@ -48,4 +48,25 @@ describe('export and retention helpers', () => {
     const now = Date.UTC(2026, 11, 18, 0, 0, 0);
     expect(computeRetentionCutoffIso(30, now)).toBe('2026-11-18T00:00:00.000Z');
   });
+
+  it('exports a fallback title with the video ID when the snapshot is missing', () => {
+    const missing = [
+      {
+        ...sample[0]!,
+        videoId: 'vidMissing1',
+        title: null,
+        channelName: null,
+      },
+    ];
+
+    const csv = sessionsToCsv(missing);
+    expect(csv).toContain('Title unavailable (vidMissing1)');
+    expect(csv).toContain('Unknown channel');
+
+    const parsed = JSON.parse(sessionsToJson(missing, false)) as {
+      sessions: WatchSession[];
+    };
+    expect(parsed.sessions[0]?.title).toBe('Title unavailable (vidMissing1)');
+    expect(parsed.sessions[0]?.channelName).toBe('Unknown channel');
+  });
 });

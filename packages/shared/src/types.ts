@@ -25,7 +25,30 @@ export const WatchSessionSchema = z.object({
   isDemoData: z.boolean().default(false),
 });
 
-export type WatchSession = z.infer<typeof WatchSessionSchema>;
+export type WatchSession = Omit<
+  z.infer<typeof WatchSessionSchema>,
+  'title' | 'channelName'
+> & {
+  title: string | null;
+  channelName: string | null;
+};
+
+export const TITLE_UNAVAILABLE_LABEL = 'Title unavailable';
+export const CHANNEL_UNAVAILABLE_LABEL = 'Unknown channel';
+
+/** Display a title or a stable fallback containing the video ID when the snapshot is missing. */
+export function formatVideoTitle(
+  title: string | null | undefined,
+  videoId: string,
+): string {
+  const trimmed = title?.trim();
+  return trimmed ? trimmed : `${TITLE_UNAVAILABLE_LABEL} (${videoId})`;
+}
+
+/** Display a channel name without allowing a missing snapshot to render blank. */
+export function formatChannelName(channelName: string | null | undefined): string {
+  return channelName?.trim() || CHANNEL_UNAVAILABLE_LABEL;
+}
 
 export const TrackingSettingsSchema = z.object({
   trackingEnabled: z.boolean(),
