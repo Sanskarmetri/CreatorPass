@@ -90,6 +90,6 @@ await build({
   },
 });
 
-// 4. Copy manifest.json from public/
-cpSync(path.join(rootDir, 'public/manifest.json'), path.join(distDir, 'manifest.json'));
+// 4. Copy public assets (manifest.json and icons) into dist/
+cpSync(path.join(rootDir, 'public'), distDir, { recursive: true });
 console.log('Built Chrome MV3 extension into', distDir);
