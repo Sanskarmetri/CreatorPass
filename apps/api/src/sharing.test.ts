@@ -57,6 +57,8 @@ describe('CreatorPass Phase 5 Creator Sharing & Backend Authorization', () => {
       nodeEnv: 'test',
       enableRateLimit: false,
       creatorVerifier: testVerifier,
+      creatorMinViewers: 1,
+      creatorSharingEnabled: true,
     });
   });
 
@@ -140,13 +142,16 @@ describe('CreatorPass Phase 5 Creator Sharing & Backend Authorization', () => {
       .send({ oauthAccessToken: 'oauth-token-creator-two' });
     expect(verify2.status).toBe(201);
 
-    // Before grant -> Creator One sees 0 data
+    // Before grant -> below the minimum viewer threshold, so analytics are suppressed
     const beforeGrant = await request(app)
       .get('/api/creator/analytics')
       .set('Authorization', `Bearer ${creatorOneToken}`);
     expect(beforeGrant.status).toBe(200);
-    expect(beforeGrant.body.totalSharedWatchMs).toBe(0);
-    expect(beforeGrant.body.contributingViewers).toBe(0);
+    expect(beforeGrant.body.suppressed).toBe(true);
+    expect(beforeGrant.body.threshold).toBe(1);
+    expect(beforeGrant.body.contributingViewers).toBe('fewer than 1');
+    expect(beforeGrant.body.totalSharedWatchMs).toBeUndefined();
+    expect(beforeGrant.body.totalSharedSessions).toBeUndefined();
 
     // Viewer previews sharing for @CreatorOne
     const previewRes = await request(app)
@@ -175,6 +180,7 @@ describe('CreatorPass Phase 5 Creator Sharing & Backend Authorization', () => {
       .get('/api/creator/analytics')
       .set('Authorization', `Bearer ${creatorOneToken}`);
     expect(creatorOneAnalytics.status).toBe(200);
+    expect(creatorOneAnalytics.body.suppressed).toBe(false);
     expect(creatorOneAnalytics.body.contributingViewers).toBe(1);
     expect(creatorOneAnalytics.body.totalSharedWatchMs).toBe(600_000);
     expect(creatorOneAnalytics.body.topVideos).toHaveLength(1);
@@ -186,13 +192,15 @@ describe('CreatorPass Phase 5 Creator Sharing & Backend Authorization', () => {
       .set('Authorization', `Bearer ${creatorOneToken}`);
     expect(crossChannelAttempt.status).toBe(403);
 
-    // Creator Two STILL sees zero data
+    // Creator Two STILL sees no data (and is suppressed below the threshold)
     const creatorTwoAnalytics = await request(app)
       .get('/api/creator/analytics')
       .set('Authorization', `Bearer ${creatorTwoToken}`);
     expect(creatorTwoAnalytics.status).toBe(200);
-    expect(creatorTwoAnalytics.body.totalSharedWatchMs).toBe(0);
-    expect(creatorTwoAnalytics.body.topVideos).toHaveLength(0);
+    expect(creatorTwoAnalytics.body.suppressed).toBe(true);
+    expect(creatorTwoAnalytics.body.threshold).toBe(1);
+    expect(creatorTwoAnalytics.body.totalSharedWatchMs).toBeUndefined();
+    expect(creatorTwoAnalytics.body.topVideos).toBeUndefined();
 
     // Another user cannot revoke Viewer Alice's grant
     const badRevoke = await request(app)
@@ -211,8 +219,10 @@ describe('CreatorPass Phase 5 Creator Sharing & Backend Authorization', () => {
       .get('/api/creator/analytics')
       .set('Authorization', `Bearer ${creatorOneToken}`);
     expect(afterRevoke.status).toBe(200);
-    expect(afterRevoke.body.totalSharedWatchMs).toBe(0);
-    expect(afterRevoke.body.contributingViewers).toBe(0);
+    expect(afterRevoke.body.suppressed).toBe(true);
+    expect(afterRevoke.body.threshold).toBe(1);
+    expect(afterRevoke.body.contributingViewers).toBe('fewer than 1');
+    expect(afterRevoke.body.totalSharedWatchMs).toBeUndefined();
 
     // Audit log captured granted -> viewed_by_creator -> revoked
     const auditRes = await request(app)

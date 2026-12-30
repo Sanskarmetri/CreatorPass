@@ -49,8 +49,8 @@ CREATE TABLE IF NOT EXISTS watch_sessions (
   device_id UUID REFERENCES user_devices(id) ON DELETE SET NULL,
   video_id TEXT NOT NULL,
   channel_id TEXT NOT NULL,
-  title_snapshot TEXT NOT NULL,
-  channel_name_snapshot TEXT NOT NULL,
+  title_snapshot TEXT,
+  channel_name_snapshot TEXT,
   channel_handle_snapshot TEXT,
   category TEXT NOT NULL DEFAULT 'General',
   content_type TEXT NOT NULL,
@@ -69,6 +69,9 @@ CREATE INDEX IF NOT EXISTS idx_watch_sessions_user_started
 
 CREATE INDEX IF NOT EXISTS idx_watch_sessions_user_channel
   ON watch_sessions (user_id, channel_id, started_at DESC);
+
+ALTER TABLE watch_sessions ALTER COLUMN title_snapshot DROP NOT NULL;
+ALTER TABLE watch_sessions ALTER COLUMN channel_name_snapshot DROP NOT NULL;
 
 CREATE TABLE IF NOT EXISTS ai_insights (
   id UUID PRIMARY KEY,

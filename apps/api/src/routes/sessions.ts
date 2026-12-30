@@ -7,7 +7,7 @@ import {
   type SessionStatus,
   type WatchSession,
 } from '@creatorpass/shared';
-import { and, desc, eq, inArray, lt } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, lt, or } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDatabase } from '../db/bootstrap.js';
@@ -34,7 +34,7 @@ const QueryFiltersSchema = z.object({
   toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
-export function createSessionsRouter(db: AppDatabase): Router {
+export function createSessionsRouter(db: AppDatabase, snapshotMaxAgeDays = 30): Router {
   const router = Router();
 
   router.post('/sync', async (req, res, next) => {
@@ -288,9 +288,27 @@ export function createSessionsRouter(db: AppDatabase): Router {
         .where(lt(channels.metadataExpiresAt, now))
         .returning({ id: channels.id });
 
+      const snapshotCutoff = new Date(
+        now.getTime() - snapshotMaxAgeDays * 24 * 60 * 60 * 1000,
+      );
+      const scrubbedSessions = await db
+        .update(watchSessions)
+        .set({ titleSnapshot: null, channelNameSnapshot: null })
+        .where(
+          and(
+            lt(watchSessions.createdAt, snapshotCutoff),
+            or(
+              isNotNull(watchSessions.titleSnapshot),
+              isNotNull(watchSessions.channelNameSnapshot),
+            ),
+          ),
+        )
+        .returning({ id: watchSessions.id });
+
       res.json({
         purgedVideos: expiredVideos.length,
         purgedChannels: expiredChannels.length,
+        scrubbedSessionSnapshots: scrubbedSessions.length,
       });
     } catch (err) {
       next(err);

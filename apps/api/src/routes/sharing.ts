@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { formatVideoTitle } from '@creatorpass/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDatabase } from '../db/bootstrap.js';
 import { sharingAuditLogs, sharingGrants, watchSessions } from '../db/schema.js';
+import { CREATOR_SHARING_DISABLED_MESSAGE } from '../sharingPolicy.js';
 
 export const ShareScopeSchema = z.enum(['aggregate_only', 'session_summary']);
 
@@ -18,7 +20,7 @@ const CreateGrantSchema = z.object({
   scopeLevel: ShareScopeSchema.default('aggregate_only'),
 });
 
-export function createSharingRouter(db: AppDatabase): Router {
+export function createSharingRouter(db: AppDatabase, sharingEnabled: boolean): Router {
   const router = Router();
 
   router.get('/grants', async (req, res, next) => {
@@ -67,7 +69,7 @@ export function createSharingRouter(db: AppDatabase): Router {
                 .reduce((map, r) => {
                   const current = map.get(r.videoId) ?? {
                     videoId: r.videoId,
-                    title: r.titleSnapshot,
+                    title: formatVideoTitle(r.titleSnapshot, r.videoId),
                     watchedMs: 0,
                     sessions: 0,
                   };
@@ -100,6 +102,10 @@ export function createSharingRouter(db: AppDatabase): Router {
   });
 
   router.post('/grants', async (req, res, next) => {
+    if (!sharingEnabled) {
+      res.status(503).json({ error: CREATOR_SHARING_DISABLED_MESSAGE });
+      return;
+    }
     try {
       const parsed = CreateGrantSchema.safeParse(req.body);
       if (!parsed.success) {

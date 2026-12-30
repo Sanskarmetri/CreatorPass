@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { formatVideoTitle } from '@creatorpass/shared';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDatabase } from '../db/bootstrap.js';
 import { creatorProfiles, sharingAuditLogs, sharingGrants, watchSessions } from '../db/schema.js';
 import type { CreatorChannelVerifier } from '../services/creatorVerifier.js';
+import { CREATOR_SHARING_DISABLED_MESSAGE } from '../sharingPolicy.js';
 
 const VerifyCreatorSchema = z.object({
   oauthAccessToken: z.string().trim().min(1).max(4096),
@@ -13,6 +15,8 @@ const VerifyCreatorSchema = z.object({
 export function createCreatorRouter(
   db: AppDatabase,
   verifier: CreatorChannelVerifier,
+  minViewers: number,
+  sharingEnabled: boolean,
 ): Router {
   const router = Router();
 
@@ -31,6 +35,10 @@ export function createCreatorRouter(
   });
 
   router.post('/verify', async (req, res, next) => {
+    if (!sharingEnabled) {
+      res.status(503).json({ error: CREATOR_SHARING_DISABLED_MESSAGE });
+      return;
+    }
     try {
       const parsed = VerifyCreatorSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -115,6 +123,10 @@ export function createCreatorRouter(
    * 3. Only sessions belonging to viewers with `sharing_grants.status = 'active'` for this channel are included.
    */
   router.get('/analytics', async (req, res, next) => {
+    if (!sharingEnabled) {
+      res.status(503).json({ error: CREATOR_SHARING_DISABLED_MESSAGE });
+      return;
+    }
     try {
       const creatorUserId = req.user!.id;
       const profileRows = await db
@@ -155,18 +167,17 @@ export function createCreatorRouter(
           ),
         );
 
-      if (activeGrants.length === 0) {
+      const distinctGrantViewerIds = new Set(activeGrants.map((g) => g.viewerUserId));
+      if (distinctGrantViewerIds.size < minViewers) {
         res.json({
           channel: {
             channelId: profile.channelId,
             channelHandle: profile.channelHandle,
             channelTitle: profile.channelTitle,
           },
-          activeGrantCount: 0,
-          contributingViewers: 0,
-          totalSharedWatchMs: 0,
-          totalSharedSessions: 0,
-          topVideos: [],
+          suppressed: true,
+          threshold: minViewers,
+          contributingViewers: `fewer than ${minViewers}`,
         });
         return;
       }
@@ -191,6 +202,7 @@ export function createCreatorRouter(
         string,
         { videoId: string; title: string; totalWatchMs: number; sessionCount: number }
       >();
+      const videoViewerIds = new Map<string, Set<string>>();
 
       for (const s of sharedSessions) {
         const grant = grantByViewer.get(s.userId);
@@ -202,13 +214,17 @@ export function createCreatorRouter(
         if (grant.scopeLevel === 'session_summary') {
           const current = videoTotals.get(s.videoId) ?? {
             videoId: s.videoId,
-            title: s.titleSnapshot,
+            title: formatVideoTitle(s.titleSnapshot, s.videoId),
             totalWatchMs: 0,
             sessionCount: 0,
           };
           current.totalWatchMs += s.activeWatchMs;
           current.sessionCount += 1;
           videoTotals.set(s.videoId, current);
+
+          const viewersForVideo = videoViewerIds.get(s.videoId) ?? new Set<string>();
+          viewersForVideo.add(s.userId);
+          videoViewerIds.set(s.videoId, viewersForVideo);
         }
       }
 
@@ -227,9 +243,9 @@ export function createCreatorRouter(
         });
       }
 
-      const topVideos = Array.from(videoTotals.values()).sort(
-        (a, b) => b.totalWatchMs - a.totalWatchMs,
-      );
+      const topVideos = Array.from(videoTotals.values())
+        .filter((video) => (videoViewerIds.get(video.videoId)?.size ?? 0) >= minViewers)
+        .sort((a, b) => b.totalWatchMs - a.totalWatchMs);
 
       res.json({
         channel: {
@@ -237,6 +253,7 @@ export function createCreatorRouter(
           channelHandle: profile.channelHandle,
           channelTitle: profile.channelTitle,
         },
+        suppressed: false,
         activeGrantCount: activeGrants.length,
         contributingViewers: contributingViewerIds.size,
         totalSharedWatchMs,

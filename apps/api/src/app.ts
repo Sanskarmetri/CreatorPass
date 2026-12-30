@@ -3,6 +3,11 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { createRequireAuth, resolveJwtSecret } from './auth/jwt.js';
+import {
+  resolveCreatorMinViewers,
+  resolveCreatorSharingEnabled,
+  resolveSnapshotMaxAgeDays,
+} from './config.js';
 import type { AppDatabase } from './db/bootstrap.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createCreatorRouter } from './routes/creator.js';
@@ -20,12 +25,18 @@ export interface AppConfig {
   allowedOrigins?: string[];
   enableRateLimit?: boolean;
   creatorVerifier?: CreatorChannelVerifier;
+  creatorMinViewers?: number;
+  creatorSharingEnabled?: boolean;
+  snapshotMaxAgeDays?: number;
 }
 
 export function createApp(config: AppConfig) {
   const app = express();
   const secretKey = resolveJwtSecret(config.jwtSecret, config.nodeEnv);
   const requireAuth = createRequireAuth(secretKey);
+  const creatorMinViewers = resolveCreatorMinViewers(config.creatorMinViewers);
+  const creatorSharingEnabled = resolveCreatorSharingEnabled(config.creatorSharingEnabled);
+  const snapshotMaxAgeDays = resolveSnapshotMaxAgeDays(config.snapshotMaxAgeDays);
 
   app.use(helmet());
   app.use(
@@ -74,13 +85,21 @@ export function createApp(config: AppConfig) {
   const creatorVerifier = config.creatorVerifier ?? createYouTubeOAuthVerifier();
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'creatorpass-api' });
+    res.json({
+      status: 'ok',
+      service: 'creatorpass-api',
+      creatorSharingEnabled,
+    });
   });
 
   app.use('/api/auth', createAuthRouter(config.db, secretKey, requireAuth));
-  app.use('/api/sessions', requireAuth, createSessionsRouter(config.db));
-  app.use('/api/sharing', requireAuth, createSharingRouter(config.db));
-  app.use('/api/creator', requireAuth, createCreatorRouter(config.db, creatorVerifier));
+  app.use('/api/sessions', requireAuth, createSessionsRouter(config.db, snapshotMaxAgeDays));
+  app.use('/api/sharing', requireAuth, createSharingRouter(config.db, creatorSharingEnabled));
+  app.use(
+    '/api/creator',
+    requireAuth,
+    createCreatorRouter(config.db, creatorVerifier, creatorMinViewers, creatorSharingEnabled),
+  );
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (config.nodeEnv === 'test') {
